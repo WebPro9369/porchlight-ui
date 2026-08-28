@@ -1,0 +1,118 @@
+import { expect, test, type Page } from '@playwright/test'
+import { fakeAgent } from './agent'
+
+const phone = (page: Page) => page.viewportSize()!.width < 720
+
+async function go(page: Page, name: string | RegExp) {
+  if (phone(page)) await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('button', { name }).click()
+}
+
+async function ask(page: Page, text: string) {
+  await page.getByLabel('Your message').fill(text)
+  await page.getByLabel('Your message').press('Enter')
+}
+
+test.beforeEach(({ page }) => {
+  page.on('pageerror', (error) => {
+    throw error
+  })
+})
+
+test('a ranking shows its steps, reranks with the dials and explains itself', async ({ page }) => {
+  const sent = await fakeAgent(page)
+  await page.goto('/')
+  await ask(page, 'Which home is best for me?')
+  const ranking = page.locator('.ranking')
+  await expect(ranking.getByRole('listitem').first()).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Steps' })).toContainText('Rank the homes')
+  await expect(ranking).toContainText('of 100 tests')
+
+  const first = await ranking.locator('.cover').first().textContent()
+  await ranking.getByRole('slider', { name: /An hour is worth/ }).fill('80')
+  await expect(ranking.locator('.cover').first()).not.toHaveText(first!)
+  expect(sent.find((s) => s.path === '/rank')!.body).toMatchObject({ hour_value: 80 })
+  await ranking.getByRole('button', { name: 'Reset' }).click()
+  await expect(ranking.locator('.cover').first()).toHaveText(first!)
+
+  await page.getByText('How this was made').click()
+  await expect(page.locator('.spans')).toContainText('Rank homes')
+})
+
+test('homes for two show what each person gives up', async ({ page }) => {
+  await fakeAgent(page, 'together')
+  await page.goto('/')
+  await ask(page, 'Which suits us both?')
+  await expect(page.getByRole('heading', { name: 'For you and Sam' })).toBeVisible()
+  await expect(page.getByText('Fairest split')).toHaveCount(1)
+})
+
+test('rent or buy changes with the price growth', async ({ page }) => {
+  await fakeAgent(page, 'horizon')
+  await page.goto('/')
+  await ask(page, 'Rent or buy?')
+  await expect(page.locator('.block .tip')).toContainText('Renting costs less')
+  await page.getByLabel('rise 4% a year').check()
+  await expect(page.locator('.block .tip')).toContainText('13 years')
+})
+
+test('choices teach the agent and can be forgotten', async ({ page }) => {
+  const sent = await fakeAgent(page)
+  await page.goto('/')
+  await go(page, 'What you value')
+  await expect(page.locator('.learned, .taste .block')).toContainText('No choices yet')
+  await page.locator('.pair > button').first().click()
+  await expect(page.getByText('An hour of your time')).toBeVisible()
+  const { chosen, over } = sent.find((s) => s.path === '/choices')!.body!
+  expect(chosen).not.toBe(over)
+  await page.getByRole('button', { name: 'Forget my choices' }).click()
+  await expect(page.getByText('No choices yet')).toBeVisible()
+})
+
+test('priorities keep two people apart', async ({ page }) => {
+  const sent = await fakeAgent(page)
+  await page.goto('/')
+  await go(page, 'Your priorities')
+  await page.getByRole('button', { name: 'Add a partner' }).click()
+  await page.getByLabel('Their name').fill('Sam')
+  await page.getByLabel('Name', { exact: true }).fill('Office')
+  await page.getByLabel('Landmark or neighborhood').fill('the Domain')
+  await page.getByLabel('Pool').check()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  const saved = sent.find((s) => s.method === 'PUT' && s.path === '/profile')!.body as Record<string, any>
+  expect(saved.partner).toMatchObject({ name: 'Sam', wishes: ['pool'], hour_value: null })
+  expect(saved.partner.places[0]).toMatchObject({ name: 'Office', where: 'The Domain' })
+  expect(saved.wishes).toEqual([])
+})
+
+test('a listing opens, saves and stays open for questions', async ({ page }) => {
+  const sent = await fakeAgent(page)
+  await page.goto('/')
+  await go(page, 'Browse homes')
+  await page.locator('.card .save').first().click()
+  await page.locator('.card .cover').first().click()
+  await expect(page.locator('.home-panel')).toBeVisible()
+  expect(sent.some((s) => s.method === 'PUT' && s.path.startsWith('/saved/'))).toBe(true)
+})
+
+test('the page says when the agent is not running', async ({ page }) => {
+  await page.route('http://127.0.0.1:8100/**', (route) => route.abort())
+  await page.goto('/')
+  await expect(page.getByRole('alert')).toContainText('Can’t reach the agent'.replace('’', "'"))
+})
+
+for (const scheme of ['light', 'dark'] as const)
+  test(`nothing runs off the side in ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    for (const chat of ['ranking', 'together', 'horizon'] as const) {
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
+      await fakeAgent(page, chat)
+      await page.goto('/')
+      await ask(page, 'Hello')
+      await expect(page.locator('.message.assistant .block').first()).toBeVisible()
+      const over = await page.evaluate(() => document.querySelector('.messages')!.scrollWidth - document.querySelector('.messages')!.clientWidth)
+      expect(over).toBeLessThanOrEqual(0)
+      await page.screenshot({ path: `test-results/${test.info().project.name}-${chat}-${scheme}.png` })
+    }
+  })
