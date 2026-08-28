@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, send } from './api'
-import type { Answer, Block, ChatSummary, Message, Page } from './types'
+import type { Answer, Block, ChatSummary, Message, Page, Step } from './types'
 
 export interface Pending {
   status: string
   blocks: Block[]
+  plan: Step[]
 }
 
 /** The open chat, the list of chats, and sending messages. */
@@ -53,8 +54,8 @@ export function useChat(onAnswer: (answer: Answer) => void) {
       running.current = control
       const mine = () => running.current === control
       setProblem(null)
-      setMessages((old) => [...old, { id: `sent-${Date.now()}`, role: 'user', text, blocks: [], sources: [], follow_ups: [] }])
-      setPending({ status: 'Thinking', blocks: [] })
+      setMessages((old) => [...old, { id: `sent-${Date.now()}`, role: 'user', text, blocks: [], sources: [], follow_ups: [], plan: [] }])
+      setPending({ status: 'Thinking', blocks: [], plan: [] })
       try {
         const id = chat ?? (await api.newChat())
         if (!mine()) return
@@ -62,6 +63,7 @@ export function useChat(onAnswer: (answer: Answer) => void) {
         for await (const { event, data } of send(id, text, page, control.signal)) {
           if (!mine()) return
           if (event === 'status') setPending((p) => p && { ...p, status: data.text })
+          else if (event === 'plan') setPending((p) => p && { ...p, plan: data.steps })
           else if (event === 'block') setPending((p) => p && { ...p, blocks: [...p.blocks, data] })
           else if (event === 'error') setProblem(data.text)
           else {

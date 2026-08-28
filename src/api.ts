@@ -1,6 +1,6 @@
 // Everything that talks to the agent. Nothing else in the UI knows about HTTP.
 
-import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Message, Options, Page, Profile, RankingBlock } from './types'
+import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, Options, Page, Profile, RankingBlock, Scored, Step, Trace } from './types'
 
 const BASE: string = import.meta.env.VITE_AGENT_URL ?? 'http://127.0.0.1:8100'
 const KEY = 'porchlight.key'
@@ -79,6 +79,11 @@ export const api = {
   place: (text: string) => read<{ name: string; lat: number; lon: number }>(`/v1/places?q=${encodeURIComponent(text)}`),
   rank: (homes: string[], changes: { hour_value?: number; trips?: number; down_payment?: number }) =>
     read<RankingBlock>('/v1/rank', 'POST', { homes, ...changes }),
+  learning: () => read<Learning>('/v1/learning'),
+  question: (deal: 'sale' | 'rent') => read<{ homes: Scored[] }>(`/v1/learning/question?deal=${deal}`).then((r) => r.homes),
+  choose: (chosen: string, over: string) => read<Learning>('/v1/choices', 'POST', { chosen, over }),
+  forgetChoices: () => call('/v1/choices', 'DELETE'),
+  trace: (chat: string, message: number) => read<Trace>(`/v1/chats/${chat}/messages/${message}/trace`),
   forgetMe: async () => {
     await call('/v1/visitors/me', 'DELETE')
     localStorage.removeItem(KEY)
@@ -97,6 +102,7 @@ export function query(filters: Filters, limit: number): string {
 
 export type ChatEvent =
   | { event: 'status'; data: { text: string } }
+  | { event: 'plan'; data: { steps: Step[] } }
   | { event: 'block'; data: Block }
   | { event: 'answer'; data: Answer }
   | { event: 'error'; data: { text: string } }

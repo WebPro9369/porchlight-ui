@@ -74,12 +74,90 @@ export interface Profile {
   savings: number | null
   down_payment: number | null
   monthly_limit: number | null
-  hour_value: number
+  hour_value: number | null // null until the visitor sets it
   wishes: string[]
+  partner: Partner | null
+}
+
+/** The other person in a household. Money is shared; these are their own. */
+export interface Partner {
+  name: string
+  places: Place[]
+  hour_value: number | null
+  wishes: string[]
+}
+
+export interface Estimate {
+  name: string
+  value: number
+  low: number
+  high: number
+  sure: boolean
+}
+
+export interface Learning {
+  choices: number
+  explained: number
+  estimates: Estimate[]
+  says: string[]
+}
+
+export interface Step {
+  goal: string
+  done: boolean
+}
+
+export interface Span {
+  kind: 'model' | 'tool' | 'check'
+  name: string
+  at_ms: number
+  ms: number
+  calls?: string[]
+  blocked?: string | null
+  problems?: string[]
+}
+
+export interface Trace {
+  ms: number
+  model_ms: number
+  model_calls: number
+  tool_calls: number
+  tokens_in: number
+  tokens_out: number
+  drafts_held_back: number
+  spans: Span[]
+}
+
+export interface TogetherBlock {
+  type: 'together'
+  considered: number
+  names: [string, string]
+  homes: { home: Home; monthly: number; total: number; regret: [number, number]; hours: [number, number]; missing: [string[], string[]] }[]
+  fairest: string
+  places: { name: string; lat: number; lon: number }[]
+  about: Record<string, string>
+  notes: string[]
+}
+
+type Growth = 'flat' | 'slow' | 'steady'
+export interface HorizonBlock {
+  type: 'horizon'
+  home?: string | null
+  title: string
+  price: number
+  rent_month: number
+  rent_basis: string
+  years: number
+  rent: number[]
+  buy: Record<Growth, number[]>
+  break_even: Record<Growth, number | null>
+  price_growth: Record<Growth, number>
+  notes: string[]
 }
 
 export interface RankingBlock {
   type: 'ranking'
+  verdict: string
   considered: number
   homes: Scored[]
   moved: Record<string, number>
@@ -88,6 +166,8 @@ export interface RankingBlock {
   tipping_point: { home: string; over: string; hour_value: number; direction: 'above' | 'below' } | null
   settings: {
     hour_value: number
+    hour_from: 'you' | 'choices' | 'default'
+    learned: string[]
     wishes: string[]
     monthly_limit: number | null
     places: { name: string; trips: number }[]
@@ -104,6 +184,9 @@ export type Block =
   | { type: 'home'; home: Home; cost: Cost; travel: Travel[] }
   | { type: 'comparison'; best: string; homes: Scored[]; trade_offs: string[] }
   | RankingBlock
+  | TogetherBlock
+  | HorizonBlock
+  | ({ type: 'learning' } & Learning)
   | {
       type: 'cost'
       title: string
@@ -165,6 +248,7 @@ export interface Answer {
   blocks: Block[]
   sources: Source[]
   follow_ups: string[]
+  plan: Step[]
 }
 
 export interface Message extends Omit<Answer, 'id'> {
