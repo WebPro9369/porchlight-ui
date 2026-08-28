@@ -3,6 +3,8 @@
 The web client for [porchlight-agent](https://github.com/WebPro9369/porchlight-agent), a home-shopping assistant that ranks
 homes by what they cost you in money and in time.
 
+![A ranking of homes with dials for the value of an hour, trips and down payment, next to a map](docs/ranking.jpg)
+
 The homes are made up. The map, mortgage rates and area figures around Austin, Texas are real.
 
 ## Quick start
@@ -24,9 +26,20 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
 - **A ranking you can turn.** Dials for what an hour is worth, trips a week and the down payment rerank the homes at once,
   without waiting for the model.
 - **One bar per home**, split into money, your time and missing wishes, so you can see why it ranks where it does.
+- **Homes for two.** Bars show what each person gives up in every home.
+- **Rent or buy**, year by year, for prices that stay flat, rise slowly or rise steadily.
+- **"Which would you rather have?"** Pick between pairs of homes, and see what your choices say your time, space and favorite
+  features are worth, with a range.
+- **How each answer was made:** the steps, the tools, how long each took, and any draft that was held back.
 - **A map** that follows the conversation, and a listing panel. With a listing open, "this one" means that home.
 - **Browse, saved homes and priorities**, all shared with the chat.
 - Light and dark themes, and layouts for phones and tablets.
+
+| Homes for two | Rent or buy |
+|---|---|
+| ![Homes ranked for two people, with a bar for each](docs/together.jpg) | ![Total cost of renting and buying over 15 years](docs/horizon.jpg) |
+| **Learning what you value** | **On a phone** |
+| ![Two homes side by side to choose between](docs/taste.jpg) | <img src="docs/together-phone.jpg" alt="Homes for two on a phone" width="260"> |
 
 ## How it's built
 
@@ -38,6 +51,7 @@ React, TypeScript and Vite, with Leaflet for the map and plain CSS.
 | `src/types.ts` | The shapes the agent sends |
 | `src/useChat.ts` | The open chat and sending messages |
 | `src/blocks/` | One view for each kind of result |
+| `src/Taste.tsx`, `src/Priorities.tsx` | What you value, learned or stated |
 | `src/App.tsx` | The page, and what is shared between its parts |
 
 The agent decides what is true; this decides how it looks. No cost or ranking is computed here.
@@ -46,7 +60,11 @@ The agent decides what is true; this decides how it looks. No cost or ranking is
 npm run lint
 npm test
 npm run build
+npm run test:browser   # needs Google Chrome
 ```
+
+The browser tests run the built app on desktop and phone sizes. They replay real answers saved in `e2e/recorded`, so they need no
+agent and no model. With an agent running, `node e2e/record.mjs` records them again.
 
 ## License
 
