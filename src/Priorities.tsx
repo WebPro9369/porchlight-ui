@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { capital } from './format'
-import type { Place, Profile } from './types'
+import type { Partner, Place, Profile } from './types'
 
 interface Props {
   profile: Profile
@@ -12,17 +12,30 @@ interface Props {
 }
 
 const MAX_PLACES = 5
+const NOBODY: Partner = { name: 'My partner', places: [], hour_value: null, wishes: [] }
 
 export function Priorities({ profile, features, onSave, onForget, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [draft, setDraft] = useState(profile)
   const [adding, setAdding] = useState({ name: '', where: '', trips: 5 })
   const [problem, setProblem] = useState('')
+  const [who, setWho] = useState<'you' | 'partner'>('you')
   const [sure, setSure] = useState(false)
 
   useEffect(() => dialog.current?.showModal(), [])
 
   const change = (part: Partial<Profile>) => setDraft((old) => ({ ...old, ...part }))
+  // Places, wishes and the value of time belong to one person. Money is shared.
+  const person = who === 'partner' ? draft.partner! : draft
+  const withOwn = (old: Profile, part: Partial<Partner>): Profile =>
+    who === 'partner' ? { ...old, partner: { ...old.partner!, ...part } } : { ...old, ...part }
+  const changeOwn = (part: Partial<Partner>) => setDraft((old) => withOwn(old, part))
+
+  async function switchTo(next: 'you' | 'partner') {
+    if (next === who || !(await withPlace())) return
+    if (next === 'partner' && !draft.partner) change({ partner: NOBODY })
+    setWho(next)
+  }
 
   async function withPlace(): Promise<Profile | null> {
     if (!adding.where.trim()) return draft
@@ -31,8 +44,8 @@ export function Priorities({ profile, features, onSave, onForget, onClose }: Pro
       const place: Place = {
         name: adding.name.trim() || spot.name, where: spot.name, lat: spot.lat, lon: spot.lon, trips: adding.trips,
       }
-      const places = [...draft.places.filter((p) => p.name.toLowerCase() !== place.name.toLowerCase()), place]
-      const next = { ...draft, places }
+      const places = [...person.places.filter((p) => p.name.toLowerCase() !== place.name.toLowerCase()), place]
+      const next = withOwn(draft, { places })
       setDraft(next)
       setAdding({ name: '', where: '', trips: 5 })
       setProblem('')
@@ -55,11 +68,11 @@ export function Priorities({ profile, features, onSave, onForget, onClose }: Pro
     }
   }
 
-  const amount = (key: 'down_payment' | 'monthly_limit' | 'hour_value', label: string) => (
+  const amount = (key: 'down_payment' | 'monthly_limit', label: string) => (
     <label>
       {label}
       <input type="number" min={0} inputMode="numeric" value={draft[key] ?? ''}
-        onChange={(event) => change({ [key]: event.target.value === '' ? (key === 'hour_value' ? 0 : null) : Number(event.target.value) })} />
+        onChange={(event) => change({ [key]: event.target.value === '' ? null : Number(event.target.value) })} />
     </label>
   )
 
@@ -68,21 +81,34 @@ export function Priorities({ profile, features, onSave, onForget, onClose }: Pro
       <form onSubmit={save}>
         <h2 id="priorities-title">Your priorities</h2>
         <p className="quiet">Rankings use these. They stay with the agent you’re connected to, and you can delete them.</p>
-        <h3>Where you go most weeks</h3>
+        <div className="tabs" role="group" aria-label="Whose priorities">
+          <button type="button" aria-pressed={who === 'you'} onClick={() => void switchTo('you')}>You</button>
+          <button type="button" aria-pressed={who === 'partner'} onClick={() => void switchTo('partner')}>
+            {draft.partner ? draft.partner.name : 'Add a partner'}
+          </button>
+        </div>
+        {who === 'partner' && (
+          <div className="add-place">
+            <label>Their name<input value={person === draft ? '' : draft.partner!.name} maxLength={40} required onChange={(e) => changeOwn({ name: e.target.value })} /></label>
+            <span />
+            <button type="button" onClick={() => { setWho('you'); change({ partner: null }) }}>Remove</button>
+          </div>
+        )}
+        <h3>{who === 'you' ? 'Where you go most weeks' : 'Where they go most weeks'}</h3>
         <ul className="places">
-          {draft.places.map((p) => (
+          {person.places.map((p) => (
             <li key={p.name}>
               <span><strong>{p.name}</strong> {p.where !== p.name && <span className="quiet">{p.where}</span>}</span>
               <label>
                 <input type="number" min={0} max={21} step={0.5} value={p.trips} aria-label={`Trips a week to ${p.name}`}
-                  onChange={(event) => change({ places: draft.places.map((q) => (q === p ? { ...p, trips: Number(event.target.value) } : q)) })} />
+                  onChange={(event) => changeOwn({ places: person.places.map((q) => (q === p ? { ...p, trips: Number(event.target.value) } : q)) })} />
                 a week
               </label>
-              <button type="button" className="link" onClick={() => change({ places: draft.places.filter((q) => q !== p) })}>Remove</button>
+              <button type="button" className="link" onClick={() => changeOwn({ places: person.places.filter((q) => q !== p) })}>Remove</button>
             </li>
           ))}
         </ul>
-        {draft.places.length < MAX_PLACES && (
+        {person.places.length < MAX_PLACES && (
           <div className="add-place">
             <label>Name<input value={adding.name} maxLength={60} placeholder="Work" onChange={(e) => setAdding({ ...adding, name: e.target.value })} /></label>
             <label>Landmark or neighborhood<input value={adding.where} maxLength={120} placeholder="Texas Capitol" onChange={(e) => setAdding({ ...adding, where: e.target.value })} /></label>
@@ -91,7 +117,11 @@ export function Priorities({ profile, features, onSave, onForget, onClose }: Pro
         )}
         {problem && <p className="hint" role="alert">{problem}</p>}
         <div className="amounts">
-          {amount('hour_value', 'An hour of travel is worth ($)')}
+          <label>
+            An hour of travel is worth ($)
+            <input type="number" min={0} max={300} inputMode="numeric" value={person.hour_value ?? ''} placeholder="20, or learned"
+              onChange={(event) => changeOwn({ hour_value: event.target.value === '' ? null : Number(event.target.value) })} />
+          </label>
           {amount('monthly_limit', 'Most to spend a month ($)')}
           {amount('down_payment', 'Down payment ($)')}
         </div>
@@ -99,9 +129,9 @@ export function Priorities({ profile, features, onSave, onForget, onClose }: Pro
           <legend>Nice to have</legend>
           {features.map((f) => (
             <label key={f} className="tick">
-              <input type="checkbox" checked={draft.wishes.includes(f)}
-                disabled={!draft.wishes.includes(f) && draft.wishes.length >= 10}
-                onChange={(event) => change({ wishes: event.target.checked ? [...draft.wishes, f] : draft.wishes.filter((w) => w !== f) })} />
+              <input type="checkbox" checked={person.wishes.includes(f)}
+                disabled={!person.wishes.includes(f) && person.wishes.length >= 10}
+                onChange={(event) => changeOwn({ wishes: event.target.checked ? [...person.wishes, f] : person.wishes.filter((w) => w !== f) })} />
               {capital(f)}
             </label>
           ))}

@@ -3,7 +3,10 @@ import { capital, dollars, facts, plural } from '../format'
 import { HomeCard } from '../HomeCard'
 import { useShared } from '../shared'
 import type { Block, Cost, Scored } from '../types'
+import { Learned } from '../Taste'
+import { Horizon } from './Horizon'
 import { Notes, Ranking } from './Ranking'
+import { Together } from './Together'
 
 export function BlockView({ block }: { block: Block }) {
   const { open, ask, editProfile } = useShared()
@@ -45,6 +48,17 @@ export function BlockView({ block }: { block: Block }) {
       )
     case 'ranking':
       return <Ranking block={block} />
+    case 'together':
+      return <Together block={block} />
+    case 'horizon':
+      return <Horizon block={block} />
+    case 'learning':
+      return (
+        <section className="block">
+          <h3>What your choices show</h3>
+          <Learned learning={block} />
+        </section>
+      )
     case 'comparison':
       return <Comparison homes={block.homes} best={block.best} tradeOffs={block.trade_offs} />
     case 'cost':
@@ -166,6 +180,8 @@ export function BlockView({ block }: { block: Block }) {
               ? `Counting ${block.profile.places.map((p) => `${p.name} (${plural(p.trips, 'trip')} a week)`).join(', ')}.`
               : 'Your priorities are updated.'}
             {block.profile.wishes.length > 0 && ` Nice to have: ${block.profile.wishes.join(', ')}.`}
+            {block.profile.partner &&
+              ` ${block.profile.partner.name}: ${[...block.profile.partner.places.map((p) => p.name), ...block.profile.partner.wishes].join(', ') || 'nothing yet'}.`}
           </p>
           <button className="link" onClick={editProfile}>Edit</button>
         </section>

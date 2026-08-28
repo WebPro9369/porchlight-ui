@@ -6,11 +6,12 @@ import { HomeCard } from './HomeCard'
 import { HomePanel } from './HomePanel'
 import { mapData, MapView, type MapData } from './MapView'
 import { Priorities } from './Priorities'
+import { Taste } from './Taste'
 import { SharedContext, type Shared } from './shared'
 import type { Filters, Home, Options, Page, Profile } from './types'
 import { useChat } from './useChat'
 
-type View = 'chat' | 'browse' | 'saved'
+type View = 'chat' | 'browse' | 'saved' | 'taste'
 const EMPTY_MAP: MapData = { homes: [], places: [], paths: [] }
 
 export function App() {
@@ -53,7 +54,7 @@ export function App() {
     (text: string) => {
       const page: Page = openHome
         ? { kind: 'home', home: openHome }
-        : view === 'browse' ? { kind: 'search', filters } : { kind: view }
+        : view === 'browse' ? { kind: 'search', filters } : { kind: view === 'saved' ? 'saved' : 'chat' }
       setView('chat')
       setMapShown(false)
       void talk.ask(text, page)
@@ -110,6 +111,7 @@ export function App() {
           <ul className="places-nav">
             <li><button aria-current={view === 'browse'} onClick={() => go('browse')}>Browse homes</button></li>
             <li><button aria-current={view === 'saved'} onClick={() => go('saved')}>Saved homes <span>{savedHomes.length || ''}</span></button></li>
+            <li><button aria-current={view === 'taste'} onClick={() => go('taste')}>What you value</button></li>
             <li><button onClick={() => { setEditing(true); setMenu(false) }} disabled={!profile}>Your priorities</button></li>
           </ul>
           {talk.chats.length > 0 && <h2>Chats</h2>}
@@ -123,8 +125,9 @@ export function App() {
           </ul>
         </nav>
         <main>
-          {view === 'chat' && <Chat messages={talk.messages} pending={talk.pending} problem={talk.problem} onAsk={ask} />}
+          {view === 'chat' && <Chat chat={talk.chat} messages={talk.messages} pending={talk.pending} problem={talk.problem} onAsk={ask} />}
           {view === 'browse' && <Browse options={options} filters={filters} onFilters={setFilters} onHomes={setBrowsed} />}
+          {view === 'taste' && <Taste hasPlaces={!!profile?.places.length} onPlaces={() => setEditing(true)} />}
           {view === 'saved' && (
             <div className="page">
               <header className="page-head"><h2>Saved homes</h2></header>

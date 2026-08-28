@@ -22,6 +22,7 @@ export function mapData(blocks: Block[]): MapData | null {
     })
     if (block.type === 'homes') return { homes: block.homes, places: [], paths: [] }
     if (block.type === 'ranking' || block.type === 'comparison') return { ...routes(block.homes), paths: [] }
+    if (block.type === 'together') return { homes: block.homes.map((h) => h.home), places: block.places, paths: [] }
     if (block.type === 'travel') return routes(block.rows)
     if (block.type === 'home') return routes([block])
     if (block.type === 'nearby') return { homes: [], places: [block.around, ...block.places], paths: [] }

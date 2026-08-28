@@ -101,6 +101,7 @@ export function Ranking({ block: first }: { block: RankingBlock }) {
           Travel isn’t counted yet. <button className="link" onClick={editProfile}>Add where you go most weeks</button>
         </p>
       )}
+      {first.settings.learned.length > 0 && <p className="quiet">Using what your choices show: {first.settings.learned.join('; ')}.</p>}
       {problem && <p className="hint" role="alert">{problem}</p>}
       <LifeLegend parts={parts} />
       <ol>
@@ -133,6 +134,7 @@ export function Ranking({ block: first }: { block: RankingBlock }) {
           </li>
         ))}
       </ol>
+      <p>{block.verdict}</p>
       {tip && (
         <p className="tip">
           <strong>{address(tip.home)}</strong> takes the lead if an hour is worth {tip.direction === 'above' ? 'more' : 'less'} than{' '}
@@ -150,7 +152,7 @@ function Dial(props: {
   return (
     <label className="dial">
       <span>
-        {props.label} <output>{props.show}</output>
+        {props.label} <b>{props.show}</b>
       </span>
       <input type="range" min={0} max={props.max} step={props.step} value={props.value} disabled={props.disabled}
         onChange={(event) => props.onChange(Number(event.target.value))} />

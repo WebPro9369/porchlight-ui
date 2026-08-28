@@ -1,29 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
 import { BlockView } from './blocks/BlockView'
-import type { Message } from './types'
+import { MadeBy } from './MadeBy'
+import type { Message, Step } from './types'
 import type { Pending } from './useChat'
 
 const STARTERS = [
   'I work at the Texas Capitol. Which 3-bed home under $600,000 is best for me?',
   'Find me a 2-bed rental under $2,200 that allows pets',
   'We make $140,000 a year, have no debts and $90,000 saved. What can we afford?',
-  'Show me homes with a yard within 20 minutes of UT Austin',
+  'I work downtown and my partner works at Dell in Round Rock. Which home suits us both?',
 ]
 
 interface Props {
+  chat: string | null
   messages: Message[]
   pending: Pending | null
   problem: string | null
   onAsk: (text: string) => void
 }
 
-export function Chat({ messages, pending, problem, onAsk }: Props) {
-  const end = useRef<HTMLDivElement>(null)
+export function Chat({ chat, messages, pending, problem, onAsk }: Props) {
+  const box = useRef<HTMLDivElement>(null)
   const last = messages.at(-1)
 
+  // Bring the newest question to the top, so its answer reads from the start.
+  const asked = messages.findLast((m) => m.role === 'user')?.id
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' })
-  }, [messages.length, pending?.blocks.length, problem])
+    Array.from(box.current?.querySelectorAll('.message.user') ?? []).at(-1)?.scrollIntoView({ block: 'start' })
+  }, [asked, messages.length, pending?.blocks.length, problem])
 
   if (!messages.length && !pending)
     return (
@@ -39,10 +43,11 @@ export function Chat({ messages, pending, problem, onAsk }: Props) {
     )
 
   return (
-    <div className="messages" aria-live="polite" aria-busy={!!pending}>
+    <div ref={box} className="messages" aria-live="polite" aria-busy={!!pending}>
       {messages.map((m) => (
         <div key={m.id} className={`message ${m.role}`}>
           <p className="words">{m.text}</p>
+          {m.plan?.length > 0 && <Plan steps={m.plan} />}
           {m.blocks.map((block, i) => <BlockView key={i} block={block} />)}
           {m.sources.length > 0 && (
             <p className="sources">
@@ -51,6 +56,7 @@ export function Chat({ messages, pending, problem, onAsk }: Props) {
               ))}
             </p>
           )}
+          {chat && m.role === 'assistant' && typeof m.id === 'number' && <MadeBy chat={chat} message={m.id} />}
           {m === last && !pending && m.follow_ups.length > 0 && (
             <p className="chips">{m.follow_ups.map((f) => <button key={f} onClick={() => onAsk(f)}>{f}</button>)}</p>
           )}
@@ -58,13 +64,26 @@ export function Chat({ messages, pending, problem, onAsk }: Props) {
       ))}
       {pending && (
         <div className="message assistant">
+          {pending.plan.length > 0 && <Plan steps={pending.plan} />}
           <p className="status"><i className="lamp-dot" />{pending.status}</p>
           {pending.blocks.map((block, i) => <BlockView key={i} block={block} />)}
         </div>
       )}
       {problem && <p className="hint" role="alert">{problem}</p>}
-      <div ref={end} />
     </div>
+  )
+}
+
+function Plan({ steps }: { steps: Step[] }) {
+  return (
+    <ul className="plan" aria-label="Steps">
+      {steps.map((s) => (
+        <li key={s.goal} className={s.done ? 'done' : ''}>
+          <span aria-hidden="true">{s.done ? '✓' : '○'}</span> {s.goal}
+          <span className="hidden">{s.done ? ' (done)' : ' (not done)'}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
