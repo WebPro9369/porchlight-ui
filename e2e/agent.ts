@@ -10,7 +10,7 @@ export interface Sent {
 }
 
 /** Stands in for the agent, with its real recorded answers. Returns everything the page sent. */
-export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'horizon' = 'ranking', tiles = false): Promise<Sent[]> {
+export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'horizon' = 'ranking', tiles = false, limited = false): Promise<Sent[]> {
   const sent: Sent[] = []
   const homes = JSON.parse(read('homes.json'))
   const stream = read(`${chat}.txt`)
@@ -35,7 +35,7 @@ export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'hori
     sent.push({ method, path, body })
     const json = (data: unknown, status = 200) => route.fulfill({ status, headers: cors, json: data })
     if (path === '/visitors') return json({ key: 'test' }, 201)
-    if (path === '/options') return json(JSON.parse(read('options.json')))
+    if (path === '/options') return json({ ...JSON.parse(read('options.json')), ...(limited && { about: { sample_homes: true, model_host: 'Anthropic', keep_days: 7 } }) })
     if (path === '/homes') return json(homes)
     if (path.startsWith('/homes/')) {
       const home = homes.homes.find((h: { id: string }) => h.id === path.slice(7))
@@ -57,6 +57,7 @@ export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'hori
       return json(learning())
     }
     if (path.endsWith('/trace')) return json(JSON.parse(read(`${chat}-trace.json`)))
+    if (path.endsWith('/messages') && limited) return json({ detail: 'This site has given all the answers it can today.' }, 429)
     if (path.endsWith('/messages')) return route.fulfill({ headers: { ...cors, 'Content-Type': 'text/event-stream' }, body: stream })
     if (path === '/chats') return json(method === 'POST' ? { id: 'c1' } : { chats: [{ id: 'c1', title: 'Homes near work', updated: '' }] })
     return json({ detail: `No recording for ${method} ${path}` }, 404)

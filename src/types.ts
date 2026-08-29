@@ -283,4 +283,6 @@ export interface Options {
   features: string[]
   kinds: string[]
   sorts: string[]
+  /** What visitors should know. Older agents don't send it. */
+  about?: { sample_homes: boolean; model_host: string | null; keep_days: number | null }
 }

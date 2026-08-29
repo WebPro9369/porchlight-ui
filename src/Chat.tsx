@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BlockView } from './blocks/BlockView'
 import { MadeBy } from './MadeBy'
-import type { Message, Step } from './types'
+import type { Message, Options, Step } from './types'
 import type { Pending } from './useChat'
 
 const STARTERS = [
@@ -87,7 +87,18 @@ function Plan({ steps }: { steps: Step[] }) {
   )
 }
 
+/** What a visitor should know before typing. Says nothing when the agent and its model run on the visitor's own machine. */
+export function notice(about: Options['about']): string {
+  if (!about || (!about.model_host && !about.keep_days)) return ''
+  return [
+    about.sample_homes && 'This is a demo and the homes are made up.',
+    about.model_host && `Your messages are sent to ${about.model_host}, so leave out private details.`,
+    about.keep_days && `Chats here are deleted ${about.keep_days} days after the last message.`,
+  ].filter(Boolean).join(' ')
+}
+
 interface ComposerProps {
+  note: string
   busy: boolean
   about: string | null
   onClearAbout: () => void
@@ -95,7 +106,7 @@ interface ComposerProps {
   onStop: () => void
 }
 
-export function Composer({ busy, about, onClearAbout, onAsk, onStop }: ComposerProps) {
+export function Composer({ note, busy, about, onClearAbout, onAsk, onStop }: ComposerProps) {
   const [text, setText] = useState('')
   const box = useRef<HTMLTextAreaElement>(null)
 
@@ -131,6 +142,7 @@ export function Composer({ busy, about, onClearAbout, onAsk, onStop }: ComposerP
           }} />
         {busy ? <button type="button" onClick={onStop}>Stop</button> : <button className="primary" disabled={!text.trim()}>Send</button>}
       </div>
+      {note && <p className="note">{note}</p>}
     </form>
   )
 }

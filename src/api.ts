@@ -3,6 +3,7 @@
 import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, Options, Page, Profile, RankingBlock, Scored, Step, Trace } from './types'
 
 const BASE: string = import.meta.env.VITE_AGENT_URL ?? 'http://127.0.0.1:8100'
+const LOCAL = ['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)
 const KEY = 'porchlight.key'
 
 export class ApiError extends Error {
@@ -35,7 +36,7 @@ async function reach(path: string, init: RequestInit): Promise<Response> {
     return await fetch(BASE + path, init)
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError(0, `Can't reach the agent at ${BASE}. Start it, then try again.`)
+    throw new ApiError(0, LOCAL ? `Can't reach the agent at ${BASE}. Start it, then try again.` : "Porchlight isn't answering right now. Try again in a minute.")
   }
 }
 

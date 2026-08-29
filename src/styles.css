@@ -114,6 +114,7 @@ aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px s
 .composer { padding: 0.75rem max(1.25rem, calc(50% - 370px)) 1.1rem; }
 .composer-row { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.45rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .composer-row:focus-within { border-color: var(--action); }
+.composer .note { margin-top: 0.5rem; font-size: 0.8125rem; text-align: center; opacity: 0.75; }
 .composer textarea { border: 0; resize: none; outline: none; background: none; }
 .about { display: inline-flex; align-items: center; margin-bottom: 0.4rem; padding-left: 0.7rem; border-radius: 8px; background: var(--lamp-wash); font-size: 0.875rem; }
 .about button { border: 0; background: none; padding: 0.2rem 0.6rem; }

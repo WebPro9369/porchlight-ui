@@ -116,3 +116,24 @@ for (const scheme of ['light', 'dark'] as const)
       await page.screenshot({ path: `test-results/${test.info().project.name}-${chat}-${scheme}.png` })
     }
   })
+
+test('a public copy says what happens to messages and when it has run out of answers', async ({ page }) => {
+  await fakeAgent(page, 'ranking', false, true)
+  await page.goto('/')
+  const note = page.locator('.note')
+  await expect(note).toContainText('sent to Anthropic')
+  await expect(note).toContainText('deleted 7 days after')
+  await expect(note).toBeInViewport({ ratio: 1 })
+  await ask(page, 'Which home is best for me?')
+  await expect(page.getByRole('alert')).toContainText('all the answers it can today')
+  await expect(page.getByLabel('Your message')).toBeEnabled()
+  await go(page, 'Browse homes')
+  await expect(page.locator('.cards').first()).toBeVisible()
+})
+
+test('a private copy shows no notice', async ({ page }) => {
+  await fakeAgent(page)
+  await page.goto('/')
+  await expect(page.getByLabel('Your message')).toBeVisible()
+  await expect(page.locator('.note')).toHaveCount(0)
+})

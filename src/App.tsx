@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from './api'
 import { Browse, NO_FILTERS } from './Browse'
-import { Chat, Composer } from './Chat'
+import { Chat, Composer, notice } from './Chat'
 import { HomeCard } from './HomeCard'
 import { HomePanel } from './HomePanel'
 import { mapData, MapView, type MapData } from './MapView'
@@ -106,7 +106,7 @@ export function App() {
           <button onClick={() => setMapShown(!mapShown)} aria-pressed={mapShown}>{mapShown ? 'List' : 'Map'}</button>
         </header>
         <nav className={`rail ${menu ? 'shown' : ''}`} aria-label="Main">
-          <p className="brand"><img src="/icon.svg" alt="" />Porchlight</p>
+          <p className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />Porchlight</p>
           <button className="primary" onClick={() => { void talk.open(null); go('chat') }}>New chat</button>
           <ul className="places-nav">
             <li><button aria-current={view === 'browse'} onClick={() => go('browse')}>Browse homes</button></li>
@@ -136,7 +136,7 @@ export function App() {
               <div className="cards wide">{savedHomes.map((h) => <HomeCard key={h.id} home={h} />)}</div>
             </div>
           )}
-          <Composer busy={!!talk.pending} about={openAddress} onClearAbout={() => setOpenHome(null)} onAsk={ask} onStop={talk.stop} />
+          <Composer note={notice(options?.about)} busy={!!talk.pending} about={openAddress} onClearAbout={() => setOpenHome(null)} onAsk={ask} onStop={talk.stop} />
         </main>
         <aside aria-label="Map and home">
           <MapView data={map} />
