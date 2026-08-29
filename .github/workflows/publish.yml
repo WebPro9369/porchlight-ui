@@ -1,0 +1,38 @@
+name: publish
+# Puts the site on GitHub Pages. Only runs when someone starts it.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      VITE_AGENT_URL: ${{ vars.AGENT_URL }}
+    steps:
+      - name: Check the agent's address
+        run: |
+          case "$VITE_AGENT_URL" in
+            https://*/) echo "Remove the slash at the end of AGENT_URL"; exit 1 ;;
+            https://*) curl -fsS "$VITE_AGENT_URL/v1/health" ;;
+            *) echo "Set the repository variable AGENT_URL to the agent's https:// address"; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5

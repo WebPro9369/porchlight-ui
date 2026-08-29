@@ -66,6 +66,22 @@ npm run test:browser   # needs Google Chrome
 The browser tests run the built app on desktop and phone sizes. They replay real answers saved in `e2e/recorded`, so they need no
 agent and no model. With an agent running, `node e2e/record.mjs` records them again.
 
+## Putting a copy online
+
+First put the agent online, following its
+[deployment guide](https://github.com/WebPro9369/porchlight-agent/blob/main/docs/deploy.md), and list this site in its
+`PORCHLIGHT_ORIGINS`. Then, for GitHub Pages:
+
+1. In the repository's settings, under Pages, choose **GitHub Actions** as the source.
+2. Under Secrets and variables, Actions, add a repository **variable** named `AGENT_URL` with the agent's `https://` address.
+3. Run the **publish** workflow from the Actions tab. It never runs by itself.
+
+For another host, build with `VITE_AGENT_URL=https://... npm run build` and serve `dist`. Add `-- --base /some/path/` when
+the site isn't at the root of its address.
+
+When the agent says its model is run by another company, or that chats are deleted after some days, a line under the message box tells
+visitors.
+
 ## License
 
 The code is [MIT](LICENSE). Map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The map uses
