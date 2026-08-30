@@ -7,6 +7,7 @@ import { Learned } from '../Taste'
 import { Horizon } from './Horizon'
 import { Offer } from './Offer'
 import { Notes, Ranking } from './Ranking'
+import { Report } from './Report'
 import { Shortlist } from './Shortlist'
 import { Together } from './Together'
 import { Tour } from './Tour'
@@ -57,6 +58,8 @@ export function BlockView({ block }: { block: Block }) {
       return <Tour block={block} />
     case 'shortlist':
       return <Shortlist block={block} />
+    case 'report':
+      return <Report block={block} />
     case 'offer':
       return <Offer block={block} />
     case 'horizon':

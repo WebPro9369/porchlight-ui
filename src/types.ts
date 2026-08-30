@@ -238,6 +238,40 @@ export interface ShortlistBlock {
   notes: string[]
 }
 
+export interface ReportHome {
+  home: Home
+  place: number
+  monthly: number
+  over_limit: number
+  hours: number[]
+  missing: string[]
+  wins: number | null
+  worth: number | null
+  votes: { mine: VoteChoice; theirs: VoteChoice | null } | null
+  against: string | null
+}
+
+export interface ReportBlock {
+  type: 'report'
+  date: string
+  best: string
+  headline: string
+  why: string
+  basis: string
+  asked: string[]
+  about: string | null
+  considered: number
+  left_out: string[]
+  names: string[]
+  voter: string | null
+  homes: ReportHome[]
+  changes: { kind: string; text: string }[]
+  tested: string
+  checks: string[]
+  visits: { stops: { address: string; arrive: number }[]; finish: number; driving: number }
+  notes: string[]
+}
+
 export interface ListComment {
   id: number
   by: string
@@ -292,6 +326,7 @@ export type Block =
   | OfferBlock
   | TourBlock
   | ShortlistBlock
+  | ReportBlock
   | ({ type: 'learning' } & Learning)
   | {
       type: 'cost'

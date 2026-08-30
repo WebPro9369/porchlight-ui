@@ -125,6 +125,7 @@ function List({ list, sharing, saved }: { list: SharedList; sharing: SharingStat
       <p className="chips">
         {list.partner && list.homes.some((h) => h.mine) && <button onClick={() => ask('Where do we disagree on the shared list?')}>Ask where we disagree</button>}
         {list.homes.some((h) => h.state === 'both') && <button onClick={() => ask('Plan a tour of the homes we both want')}>Tour the homes we both want</button>}
+        {list.homes.filter((h) => h.state === 'both').length > 1 && <button onClick={() => ask('Make a report on the homes we both want')}>Report on the homes we both want</button>}
         {missing.length > 0 && <button onClick={() => void addSaved()}>Add {plural(missing.length, 'saved home')}</button>}
       </p>
       <ul className="shared-homes">

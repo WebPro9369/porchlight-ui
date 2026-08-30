@@ -7,13 +7,14 @@ import { HomePanel } from './HomePanel'
 import { mapData, MapView, type MapData } from './MapView'
 import { Priorities } from './Priorities'
 import { Taste } from './Taste'
+import { ReportPage } from './ReportPage'
 import { Sharing } from './Sharing'
 import { SharedContext, type Shared } from './shared'
 import type { Filters, Home, Options, Page, Profile, TourBlock } from './types'
 import { useChat } from './useChat'
 import { useSharedList } from './useSharedList'
 
-type View = 'chat' | 'browse' | 'saved' | 'taste' | 'shared'
+type View = 'chat' | 'browse' | 'saved' | 'taste' | 'shared' | 'report'
 const EMPTY_MAP: MapData = { homes: [], places: [], paths: [] }
 
 /** The secret in an invite link. It sits after the #, which browsers don't send to any server. */
@@ -141,6 +142,7 @@ export function App() {
             <li><button aria-current={view === 'browse'} onClick={() => go('browse')}>Browse homes</button></li>
             <li><button aria-current={view === 'saved'} onClick={() => go('saved')}>Saved homes <span>{savedHomes.length || ''}</span></button></li>
             <li><button aria-current={view === 'shared'} onClick={() => go('shared')}>Shared list <span>{list?.homes.filter((h) => h.state === 'you').length || ''}</span></button></li>
+            <li><button aria-current={view === 'report'} onClick={() => go('report')}>Decision report</button></li>
             <li><button aria-current={view === 'taste'} onClick={() => go('taste')}>What you value</button></li>
             <li><button onClick={() => { setEditing(true); setMenu(false) }} disabled={!profile}>Your priorities</button></li>
           </ul>
@@ -159,6 +161,10 @@ export function App() {
           {view === 'browse' && <Browse options={options} filters={filters} onFilters={setFilters} onHomes={setBrowsed} />}
           {view === 'taste' && <Taste hasPlaces={!!profile?.places.length} onPlaces={() => setEditing(true)} />}
           {view === 'shared' && <Sharing sharing={sharing} saved={savedHomes} invite={invite} onInviteDone={endInvite} keepDays={options?.about?.keep_days ?? null} />}
+          {view === 'report' && (
+            <ReportPage saved={savedHomes.length} onBrowse={() => go('browse')}
+              madeFor={JSON.stringify([savedHomes.map((h) => h.id), profile, list?.homes.map((h) => [h.mine, h.theirs])])} />
+          )}
           {view === 'saved' && (
             <div className="page">
               <header className="page-head"><h2>Saved homes</h2></header>
@@ -167,6 +173,7 @@ export function App() {
                 <p className="chips">
                   <button onClick={() => ask('Which of my saved homes is best for me?')}>Which of these is best for me?</button>
                   <button onClick={() => ask('Plan a tour of my saved homes')}>Plan a tour of these</button>
+                  <button onClick={() => go('report')}>Put these on one page</button>
                   {!list && <button onClick={() => go('shared')}>Vote on these with someone</button>}
                 </p>
               )}

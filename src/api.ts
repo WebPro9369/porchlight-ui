@@ -1,6 +1,6 @@
 // Everything that talks to the agent. Nothing else in the UI knows about HTTP.
 
-import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, OfferBlock, Options, Page, Profile, RankingBlock, Scored, SharedList, Step, Trace, TourBlock, VoteChoice } from './types'
+import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, OfferBlock, Options, Page, Profile, RankingBlock, ReportBlock, Scored, SharedList, Step, Trace, TourBlock, VoteChoice } from './types'
 
 const BASE: string = import.meta.env.VITE_AGENT_URL ?? 'http://127.0.0.1:8100'
 const LOCAL = ['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)
@@ -84,6 +84,8 @@ export const api = {
     read<RankingBlock>('/v1/rank', 'POST', { homes, ...changes }),
   offer: (request: { home: string; against: string[]; price: number; credit: number; rate?: number }) => read<OfferBlock>('/v1/offer', 'POST', request),
   tour: (request: { homes: string[]; start?: string; begin: number; each: number; minutes?: number }) => read<TourBlock>('/v1/tour', 'POST', request),
+  report: () => read<ReportBlock>('/v1/report', 'POST', {}),
+  reportPdf: (homes: string[], about: string | null) => call('/v1/report.pdf', 'POST', { homes, about }).then((r) => r.blob()),
   learning: () => read<Learning>('/v1/learning'),
   question: (deal: 'sale' | 'rent') => read<{ homes: Scored[] }>(`/v1/learning/question?deal=${deal}`).then((r) => r.homes),
   choose: (chosen: string, over: string) => read<Learning>('/v1/choices', 'POST', { chosen, over }),

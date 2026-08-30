@@ -32,6 +32,7 @@ export function mapData(blocks: Block[]): MapData | null {
       }
     }
     if (block.type === 'offer') return { homes: [block.home, block.rival.home], places: [], paths: [] }
+    if (block.type === 'report') return { homes: block.homes.map((h) => h.home), places: [], paths: [] }
     if (block.type === 'together') return { homes: block.homes.map((h) => h.home), places: block.places, paths: [] }
     if (block.type === 'travel') return routes(block.rows)
     if (block.type === 'home') return routes([block])

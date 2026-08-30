@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
-import { dollars, plural } from '../format'
+import { clock, dollars, length, plural } from '../format'
 import { useShared } from '../shared'
 import type { TourBlock, TourStop } from '../types'
 import { Dial, Notes } from './Ranking'
 
-const clock = (minute: number) => `${((Math.floor(minute / 60) + 11) % 12) + 1}:${String(minute % 60).padStart(2, '0')} ${minute % 1440 < 720 ? 'am' : 'pm'}`
-const length = (minutes: number) => [minutes >= 60 && `${Math.floor(minutes / 60)} h`, (minutes % 60 || minutes < 60) && `${minutes % 60} min`].filter(Boolean).join(' ')
 const field = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
 
 /** A day of visits. Stops can be dropped or added back and the times moved, which plans the route again. Nothing is saved. */

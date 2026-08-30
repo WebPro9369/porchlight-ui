@@ -142,7 +142,7 @@ table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 th, td { padding: 0.42rem 0.5rem; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
 tr > :first-child { padding-left: 0; }
 tr > :last-child { padding-right: 0; }
-thead th { border-top: 0; font-weight: 600; }
+thead th, thead td { border-top: 0; font-weight: 600; }
 thead th.number { text-align: right; }
 .total { font: 700 1.12rem var(--display); }
 .cost td { vertical-align: middle; }
@@ -215,6 +215,11 @@ thead th.number { text-align: right; }
 .scale figcaption .scale-limit { height: 14px; }
 .scale figcaption .scale-price { width: 12px; height: 12px; border-width: 2px; }
 .tip { padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--lamp-wash); }
+
+.points { display: grid; gap: 0.35rem; }
+.points li { margin-left: 1.1rem; list-style: disc; }
+.points li::marker { color: var(--action); }
+.report .lamp, .report thead .quiet { display: block; width: fit-content; margin-top: 0.3rem; font-weight: 400; }
 
 /* Trend */
 .trend { display: flex; flex-direction: column; gap: 0.4rem; }
