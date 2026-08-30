@@ -9,7 +9,7 @@ import { useShared } from './shared'
 import type { HomeDetails } from './types'
 
 export function HomePanel({ id }: { id: string }) {
-  const { open, ask, profile } = useShared()
+  const { open, ask, profile, listed, listHome, openList } = useShared()
   const [details, setDetails] = useState<HomeDetails | null>(null)
   const [problem, setProblem] = useState('')
 
@@ -49,6 +49,13 @@ export function HomePanel({ id }: { id: string }) {
           <button key={q} onClick={() => ask(q)}>{q}</button>
         ))}
       </p>
+      {listed && (
+        <p>
+          {listed.has(home.id)
+            ? <button className="link" onClick={openList}>On your shared list</button>
+            : <button onClick={() => listHome(home.id)}>Add to the shared list</button>}
+        </p>
+      )}
       <CostTable title="Full monthly cost" cost={{ total: details.monthly, parts }} />
       <Notes notes={details.notes} />
       {details.travel.length > 0 && (
