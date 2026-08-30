@@ -9,6 +9,7 @@ const SHOTS = [
   ['ranking', 'I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me? Also tell me today’s mortgage rates.', 'light'],
   ['together', 'I work downtown and my partner Sam works at Dell in Round Rock. Which 3-bed home under $650,000 suits us both?', 'dark'],
   ['tour', 'Plan a tour of these, leaving from the Texas Capitol at 9:30 am', 'light'],
+  ['report', 'Put my saved homes on one page I can print', 'light'],
   ['offer', 'What’s the most I should pay for the first one?', 'light'],
   ['horizon', 'Is it better to rent or buy PL-110?', 'light'],
 ] as const

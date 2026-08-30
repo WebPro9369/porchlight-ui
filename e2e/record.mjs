@@ -9,6 +9,7 @@ const CHATS = {
   horizon: ['Is it better to rent or buy PL-110?'],
   tour: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'Plan a tour of these, leaving from the Texas Capitol at 9:30 am'],
   offer: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'What’s the most I should pay for the first one?'],
+  report: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'Put my saved homes on one page I can print'],
   shortlist: ['Where do we disagree on the shared list?'],
 }
 // [the person asking, their partner]
@@ -42,6 +43,7 @@ const forgetPartner = !only || only === 'shortlist' ? await shareList() : null
 
 for (const [name, messages] of Object.entries(CHATS)) {
   if (only && only !== name) continue
+  if (name === 'report') for (const home of ['PL-101', 'PL-104', 'PL-110', 'PL-120', 'PL-102']) await fetch(`${base}/v1/saved/${home}`, { method: 'PUT', headers })
   const { id } = await (await fetch(`${base}/v1/chats`, { method: 'POST', headers })).json()
   for (const text of messages) {
     const reply = await fetch(`${base}/v1/chats/${id}/messages`, { method: 'POST', headers, body: JSON.stringify({ text, page: { kind: 'chat' } }) })

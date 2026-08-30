@@ -154,6 +154,39 @@ test('an old invite says so and lets you carry on', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Decide with someone' })).toBeVisible()
 })
 
+test('the saved homes fit on one page to download', async ({ page }) => {
+  const sent = await fakeAgent(page, 'report')
+  await page.goto('/')
+  await go(page, 'Decision report')
+  await expect(page.locator('.hint')).toContainText('save at least two')
+  await page.getByRole('main').getByRole('button', { name: 'Browse homes' }).click()
+  await page.locator('.card .save').first().click()
+  await page.locator('.card .save').nth(1).click()
+  await go(page, 'Decision report')
+  const report = page.locator('.report')
+  await expect(report).toContainText('comes out best of')
+  await expect(report).toContainText('What would change the answer')
+  const started = page.waitForEvent('download')
+  await report.getByRole('button', { name: 'Download as a PDF' }).click()
+  expect((await started).suggestedFilename()).toMatch(/^porchlight-report-\d{4}-\d\d-\d\d\.pdf$/)
+  expect(sent.find((s) => s.path === '/report.pdf')!.body!.homes).toEqual([])
+})
+
+test('a report in the chat can be downloaded too, and says so when that fails', async ({ page }) => {
+  await fakeAgent(page, 'report')
+  let homes: string[] = []
+  await page.route('**/v1/report.pdf', (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fallback()
+    homes = route.request().postDataJSON().homes
+    return route.fulfill({ status: 422, headers: { 'Access-Control-Allow-Origin': '*' }, json: { detail: 'A report compares homes.' } })
+  })
+  await page.goto('/')
+  await ask(page, 'Put my saved homes on one page I can print')
+  await page.locator('.report').getByRole('button', { name: 'Download as a PDF' }).click()
+  await expect(page.locator('.report').getByRole('alert')).toContainText('A report compares homes')
+  expect(homes).toHaveLength(5)
+})
+
 test('choices teach the agent and can be forgotten', async ({ page }) => {
   const sent = await fakeAgent(page)
   await page.goto('/')
@@ -203,7 +236,7 @@ test('the page says when the agent is not running', async ({ page }) => {
 for (const scheme of ['light', 'dark'] as const)
   test(`nothing runs off the side in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    for (const chat of ['ranking', 'together', 'horizon', 'offer', 'tour', 'shortlist'] as const) {
+    for (const chat of ['ranking', 'together', 'horizon', 'offer', 'tour', 'report', 'shortlist'] as const) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await fakeAgent(page, chat)
       await page.goto('/')

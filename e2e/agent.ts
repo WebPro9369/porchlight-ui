@@ -10,7 +10,7 @@ export interface Sent {
 }
 
 /** Stands in for the agent, with its real recorded answers. Returns everything the page sent. */
-export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'horizon' | 'offer' | 'tour' | 'shortlist' = 'ranking', tiles = false, limited = false): Promise<Sent[]> {
+export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'horizon' | 'offer' | 'tour' | 'shortlist' | 'report' = 'ranking', tiles = false, limited = false): Promise<Sent[]> {
   const sent: Sent[] = []
   const homes = JSON.parse(read('homes.json'))
   const stream = read(`${chat}.txt`)
@@ -65,6 +65,8 @@ export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'hori
       return json({ list: (list = { ...list, homes }) }, 201)
     }
     if (path === '/rank') return json({ ...ranking, homes: [...ranking.homes].reverse(), settings: { ...ranking.settings, hour_value: body.hour_value } })
+    if (path === '/report') return json(JSON.parse(read('report.txt').split('event: answer\ndata: ')[1]!.split('\n\n')[0]!).blocks[0])
+    if (path === '/report.pdf') return route.fulfill({ headers: cors, contentType: 'application/pdf', body: '%PDF-1.4 recorded' })
     if (path === '/tour') {
       const tour = JSON.parse(stream.split('event: answer\ndata: ')[1]!.split('\n\n')[0]!).blocks.find((b: { type: string }) => b.type === 'tour')
       const stops = tour.stops.filter((s: { home: { id: string } }) => body.homes.includes(s.home.id))
