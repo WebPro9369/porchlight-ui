@@ -56,6 +56,25 @@ test('rent or buy changes with the price growth', async ({ page }) => {
   await expect(page.locator('.block .tip')).toContainText('13 years')
 })
 
+test('the offer dials ask the agent again and keep the same alternative', async ({ page }) => {
+  const sent = await fakeAgent(page, 'offer')
+  await page.goto('/')
+  await ask(page, 'What is the most I should pay?')
+  const card = page.locator('.block.offer')
+  await expect(card).toContainText('up to $')
+  await expect(card).toContainText('better for you')
+  await expect(card).toContainText('It isn’t its market value')
+  const before = await card.getByLabel('If you paid').inputValue()
+  await card.getByLabel('If you paid').press('End')
+  await expect(card).toContainText('$120 a month worse')
+  await expect(card).toContainText('best of the homes shown last')
+  const request = sent.filter((s) => s.path === '/offer').at(-1)!
+  expect(request.body!.against).toHaveLength(1)
+  expect(Number(request.body!.price)).toBeGreaterThan(Number(before))
+  await card.getByRole('button', { name: 'Reset' }).click()
+  await expect(card).toContainText('better for you')
+})
+
 test('choices teach the agent and can be forgotten', async ({ page }) => {
   const sent = await fakeAgent(page)
   await page.goto('/')
@@ -105,7 +124,7 @@ test('the page says when the agent is not running', async ({ page }) => {
 for (const scheme of ['light', 'dark'] as const)
   test(`nothing runs off the side in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    for (const chat of ['ranking', 'together', 'horizon'] as const) {
+    for (const chat of ['ranking', 'together', 'horizon', 'offer'] as const) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await fakeAgent(page, chat)
       await page.goto('/')
