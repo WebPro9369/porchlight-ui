@@ -75,6 +75,35 @@ test('the offer dials ask the agent again and keep the same alternative', async 
   await expect(card).toContainText('better for you')
 })
 
+test('a tour can be changed, ticked off and copied', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const sent = await fakeAgent(page, 'tour')
+  await page.goto('/')
+  await ask(page, 'Plan a tour of these')
+  const card = page.locator('.block.tour')
+  const stops = card.locator('.stops > li')
+  await expect(stops.first()).toBeVisible()
+  const count = await stops.count()
+  expect(count).toBeGreaterThan(2)
+  await expect(page.locator('.stop-pin')).toHaveCount(count)
+  await stops.first().getByRole('checkbox').first().check()
+  await card.getByRole('button', { name: /^Leave out/ }).last().click()
+  await expect(stops).toHaveCount(count - 1)
+  await expect(page.locator('.stop-pin')).toHaveCount(count - 1)
+  await expect(stops.first().getByRole('checkbox').first()).toBeChecked()
+  await expect(card.locator('.left-out')).toContainText('you took it out')
+  await card.getByLabel('Start').fill('13:00')
+  await expect(card.locator('h3')).toContainText('1:00 pm')
+  expect(sent.filter((s) => s.path === '/tour').at(-1)!.body).toMatchObject({ begin: 780, start: 'Texas Capitol' })
+  await card.getByRole('button', { name: /^Add / }).click()
+  await expect(stops).toHaveCount(count)
+  await card.getByRole('button', { name: 'Copy as text' }).click()
+  await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('[ ] ')
+  await card.getByRole('button', { name: 'Reset' }).click()
+  await expect(card.locator('h3')).toContainText('9:30 am')
+})
+
 test('choices teach the agent and can be forgotten', async ({ page }) => {
   const sent = await fakeAgent(page)
   await page.goto('/')
@@ -124,7 +153,7 @@ test('the page says when the agent is not running', async ({ page }) => {
 for (const scheme of ['light', 'dark'] as const)
   test(`nothing runs off the side in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    for (const chat of ['ranking', 'together', 'horizon', 'offer'] as const) {
+    for (const chat of ['ranking', 'together', 'horizon', 'offer', 'tour'] as const) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await fakeAgent(page, chat)
       await page.goto('/')

@@ -7,6 +7,7 @@ const CHATS = {
   ranking: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me? Also tell me today’s mortgage rates.'],
   together: ['I work downtown and my partner Sam works at Dell in Round Rock. Which 3-bed home under $650,000 suits us both?'],
   horizon: ['Is it better to rent or buy PL-110?'],
+  tour: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'Plan a tour of these, leaving from the Texas Capitol at 9:30 am'],
   offer: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'What’s the most I should pay for the first one?'],
 }
 
