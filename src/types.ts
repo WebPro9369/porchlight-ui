@@ -215,6 +215,49 @@ export interface TourBlock {
   notes: string[]
 }
 
+export type VoteChoice = 'yes' | 'maybe' | 'no'
+/** Who still has to vote on a home, or what the two votes come to. */
+export type Standing = 'you' | 'split' | 'both' | 'maybe' | 'them' | 'out'
+
+interface ListedHome {
+  home: Home
+  monthly: number
+  state: Standing
+  mine: VoteChoice | null
+  theirs: VoteChoice | null // null until the visitor has voted, even when they_voted
+  they_voted: boolean
+  added_by: string | null
+  may_remove: boolean
+  gap: string | null
+}
+
+export interface ShortlistBlock {
+  type: 'shortlist'
+  partner: string | null
+  homes: (ListedHome & { comments: number })[]
+  notes: string[]
+}
+
+export interface ListComment {
+  id: number
+  by: string
+  mine: boolean
+  text: string
+  created: string
+}
+
+export type SharedHome = ListedHome & { comments: ListComment[] }
+
+/** The list two people vote on, as this visitor sees it. */
+export interface SharedList {
+  partner: string | null
+  homes: SharedHome[]
+  notes: string[]
+  summary: string
+  started_it: boolean
+  invited_until: string | null
+}
+
 export interface RankingBlock {
   type: 'ranking'
   verdict: string
@@ -248,6 +291,7 @@ export type Block =
   | HorizonBlock
   | OfferBlock
   | TourBlock
+  | ShortlistBlock
   | ({ type: 'learning' } & Learning)
   | {
       type: 'cost'

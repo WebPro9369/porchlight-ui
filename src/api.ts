@@ -1,6 +1,6 @@
 // Everything that talks to the agent. Nothing else in the UI knows about HTTP.
 
-import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, OfferBlock, Options, Page, Profile, RankingBlock, Scored, Step, Trace, TourBlock } from './types'
+import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, OfferBlock, Options, Page, Profile, RankingBlock, Scored, SharedList, Step, Trace, TourBlock, VoteChoice } from './types'
 
 const BASE: string = import.meta.env.VITE_AGENT_URL ?? 'http://127.0.0.1:8100'
 const LOCAL = ['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)
@@ -65,6 +65,8 @@ async function call(path: string, method = 'GET', body?: unknown, signal?: Abort
 
 const read = async <T>(path: string, method?: string, body?: unknown): Promise<T> => (await call(path, method, body)).json()
 
+const list = (path: string, method?: string, body?: unknown) => read<{ list: SharedList | null }>(path, method, body).then((r) => r.list)
+
 export const api = {
   options: () => read<Options>('/v1/options'),
   chats: () => read<{ chats: ChatSummary[] }>('/v1/chats').then((r) => r.chats),
@@ -87,6 +89,17 @@ export const api = {
   choose: (chosen: string, over: string) => read<Learning>('/v1/choices', 'POST', { chosen, over }),
   forgetChoices: () => call('/v1/choices', 'DELETE'),
   trace: (chat: string, message: number) => read<Trace>(`/v1/chats/${chat}/messages/${message}/trace`),
+  shared: () => list('/v1/shared'),
+  share: (name: string, homes: string[]) => list('/v1/shared', 'POST', { name, homes }),
+  invite: () => read<{ invite: string; until: string }>('/v1/shared/invite', 'POST'),
+  invitation: (invite: string) => read<{ from: string; homes: number }>('/v1/shared/preview', 'POST', { invite }),
+  join: (invite: string, name: string) => list('/v1/shared/join', 'POST', { invite, name }),
+  leaveList: () => call('/v1/shared/me', 'DELETE').then(() => null),
+  removePartner: () => list('/v1/shared/partner', 'DELETE'),
+  listHome: (id: string, on: boolean) => list(`/v1/shared/homes/${id}`, on ? 'PUT' : 'DELETE'),
+  vote: (id: string, vote: VoteChoice | null) => list(`/v1/shared/homes/${id}/vote`, 'PUT', { vote }),
+  comment: (id: string, text: string) => list(`/v1/shared/homes/${id}/comments`, 'POST', { text }),
+  deleteComment: (id: number) => list(`/v1/shared/comments/${id}`, 'DELETE'),
   forgetMe: async () => {
     await call('/v1/visitors/me', 'DELETE')
     localStorage.removeItem(KEY)

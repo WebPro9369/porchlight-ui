@@ -12,6 +12,10 @@ export interface Shared {
   toggleSaved: (home: Home) => void
   ask: (text: string) => void
   editProfile: () => void
+  /** Homes on the list for two, or null when there is no such list. */
+  listed: Set<string> | null
+  listHome: (id: string) => void
+  openList: () => void
   /** Puts a changed tour on the map in place of the one in the chat. */
   showTour: (first: TourBlock, now: TourBlock) => void
 }
