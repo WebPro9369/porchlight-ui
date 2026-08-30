@@ -45,7 +45,7 @@ export function HomePanel({ id }: { id: string }) {
       <p>{facts(home)} · {home.kind} · built {home.year_built} · listed {plural(home.days_listed, 'day')} ago</p>
       <p>{home.description}</p>
       <p className="chips">
-        {[...(home.deal === 'sale' ? ['What is this home worth to me?', 'What would this cost with 10% down?'] : []), 'What groceries are near this home?', 'Show me similar homes'].map((q) => (
+        {[...(home.deal === 'sale' ? ['What is this home worth to me?', 'What would this cost with 10% down?'] : []), 'What should I check at this home?', 'What groceries are near this home?', 'Show me similar homes'].map((q) => (
           <button key={q} onClick={() => ask(q)}>{q}</button>
         ))}
       </p>

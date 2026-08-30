@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Home, Profile } from './types'
+import type { Home, Profile, TourBlock } from './types'
 
 /** What any part of the page may need: which homes are saved, which is open, and how to change that. */
 export interface Shared {
@@ -12,6 +12,8 @@ export interface Shared {
   toggleSaved: (home: Home) => void
   ask: (text: string) => void
   editProfile: () => void
+  /** Puts a changed tour on the map in place of the one in the chat. */
+  showTour: (first: TourBlock, now: TourBlock) => void
 }
 
 export const SharedContext = createContext<Shared | null>(null)

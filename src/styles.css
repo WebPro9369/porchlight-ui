@@ -188,6 +188,21 @@ thead th.number { text-align: right; }
 .badges span:first-child:not(.over) { background: var(--sunk); }
 .first .badges span:first-child { background: var(--lamp); color: #12303f; font-weight: 600; }
 .badges .over { color: var(--danger); }
+.dial.time { flex: 0 0 auto; }
+.dial.time input { margin: 0.2rem 0 0; accent-color: auto; color: var(--ink); }
+.stops, .stops ul, .left-out { list-style: none; margin: 0; padding: 0; }
+.stops > li + li { border-top: 1px solid var(--line); padding-top: 0.7rem; margin-top: 0.8rem; }
+.stops .leg { margin: 0 0 0.5rem; font-size: 0.875rem; }
+.stop { display: flex; gap: 0.75rem; }
+.stop > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.stop .rank-top { width: 100%; }
+.stop-number { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1c5a78; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.checks { width: 100%; }
+.checks label { display: flex; gap: 0.6rem; padding: 0.3rem 0; cursor: pointer; }
+.checks input { flex: none; width: 18px; height: 18px; margin: 0.15rem 0 0; accent-color: var(--action); }
+.checks input:checked + span { color: var(--soft); text-decoration: line-through; }
+.tour h4 { margin: 0; }
+.left-out li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; }
 .scale { margin: 0; }
 .scale-line { position: relative; height: 34px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
 .scale-line > span { position: absolute; }
@@ -229,6 +244,7 @@ thead th.number { text-align: right; }
 .pin { width: auto !important; height: auto !important; }
 .pin span { position: absolute; transform: translate(-50%, -50%); padding: 0.1rem 0.5rem; border-radius: 7px; border: 1.5px solid #fff; background: #1c4a60; color: #fff; font: 600 0.8125rem/1.45 'Public Sans Variable', sans-serif; white-space: nowrap; }
 .pin.place span { background: #fff; color: #142a36; border-color: #142a36; }
+.pin.stop-pin span { padding: 0.15rem 0.6rem; border-radius: 50%; font-size: 0.9375rem; }
 .pin.on span { background: var(--lamp); color: #12303f; border-color: #12303f; }
 .route { stroke: var(--time); }
 

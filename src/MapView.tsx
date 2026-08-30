@@ -6,6 +6,7 @@ import type { Block, Home, Travel } from './types'
 
 export interface MapData {
   homes: Home[]
+  numbered?: boolean
   places: { name: string; lat: number; lon: number }[]
   paths: [number, number][][]
 }
@@ -22,6 +23,14 @@ export function mapData(blocks: Block[]): MapData | null {
     })
     if (block.type === 'homes') return { homes: block.homes, places: [], paths: [] }
     if (block.type === 'ranking' || block.type === 'comparison') return { ...routes(block.homes), paths: [] }
+    if (block.type === 'tour') {
+      const stops = [...(block.start ? [block.start] : []), ...block.stops.map((s) => s.home)]
+      const legs = block.stops.filter((s) => s.drive)
+      return {
+        homes: block.stops.map((s) => s.home), numbered: block.stops.length > 1, places: block.start ? [block.start] : [],
+        paths: legs.map((s, i) => (s.drive!.path.length ? s.drive!.path : [[stops[i]!.lat, stops[i]!.lon], [s.home.lat, s.home.lon]])),
+      }
+    }
     if (block.type === 'offer') return { homes: [block.home, block.rival.home], places: [], paths: [] }
     if (block.type === 'together') return { homes: block.homes.map((h) => h.home), places: block.places, paths: [] }
     if (block.type === 'travel') return routes(block.rows)
@@ -68,8 +77,8 @@ export function MapView({ data }: { data: MapData }) {
     const pins = markers.current
     for (const path of data.paths) L.polyline(path, { className: 'route', weight: 3 }).addTo(layer)
     for (const place of data.places) L.marker([place.lat, place.lon], { icon: label(place.name, 'place'), keyboard: false }).addTo(layer)
-    for (const home of data.homes) {
-      const pin = L.marker([home.lat, home.lon], { icon: label(shortDollars(home.price), 'home'), title: home.address, alt: home.address })
+    for (const [i, home] of data.homes.entries()) {
+      const pin = L.marker([home.lat, home.lon], { icon: label(data.numbered ? `${i + 1}` : shortDollars(home.price), data.numbered ? 'home stop-pin' : 'home'), title: home.address, alt: home.address })
         .on('click', () => open(home.id))
         .on('mouseover', () => hover(home.id))
         .on('mouseout', () => hover(null))

@@ -8,6 +8,7 @@ import { Horizon } from './Horizon'
 import { Offer } from './Offer'
 import { Notes, Ranking } from './Ranking'
 import { Together } from './Together'
+import { Tour } from './Tour'
 
 export function BlockView({ block }: { block: Block }) {
   const { open, ask, editProfile } = useShared()
@@ -51,6 +52,8 @@ export function BlockView({ block }: { block: Block }) {
       return <Ranking block={block} />
     case 'together':
       return <Together block={block} />
+    case 'tour':
+      return <Tour block={block} />
     case 'offer':
       return <Offer block={block} />
     case 'horizon':

@@ -187,6 +187,34 @@ export interface OfferBlock {
   notes: string[]
 }
 
+export interface TourStop {
+  home: Home
+  arrive: number // minutes after midnight
+  leave: number
+  monthly: number
+  drive: { minutes: number; miles: number; path: [number, number][]; estimated: boolean } | null
+  favorite: boolean
+  against: string | null
+  checks: { kind: 'look' | 'ask' | 'try'; text: string }[]
+}
+
+/** A day of visits, in the order with the least driving. */
+export interface TourBlock {
+  type: 'tour'
+  stops: TourStop[]
+  start: { name: string; lat: number; lon: number } | null
+  begin: number
+  finish: number
+  each: number
+  minutes: number | null
+  late: number
+  driving: number
+  less_driving: number
+  basis: string
+  left_out: { home: Home; why: string }[]
+  notes: string[]
+}
+
 export interface RankingBlock {
   type: 'ranking'
   verdict: string
@@ -219,6 +247,7 @@ export type Block =
   | TogetherBlock
   | HorizonBlock
   | OfferBlock
+  | TourBlock
   | ({ type: 'learning' } & Learning)
   | {
       type: 'cost'

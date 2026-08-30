@@ -8,7 +8,7 @@ import { mapData, MapView, type MapData } from './MapView'
 import { Priorities } from './Priorities'
 import { Taste } from './Taste'
 import { SharedContext, type Shared } from './shared'
-import type { Filters, Home, Options, Page, Profile } from './types'
+import type { Filters, Home, Options, Page, Profile, TourBlock } from './types'
 import { useChat } from './useChat'
 
 type View = 'chat' | 'browse' | 'saved' | 'taste'
@@ -27,6 +27,7 @@ export function App() {
   const [editing, setEditing] = useState(false)
   const [menu, setMenu] = useState(false)
   const [mapShown, setMapShown] = useState(false)
+  const [tour, setTour] = useState<{ first: TourBlock; now: TourBlock } | null>(null)
 
   const reload = useCallback(async () => {
     const [nextProfile, nextSaved] = await Promise.all([api.profile(), api.saved()])
@@ -80,13 +81,14 @@ export function App() {
     () => ({
       profile, saved: new Set(savedHomes.map((h) => h.id)), openHome, hovered,
       open: setOpenHome, hover: setHovered, toggleSaved: (home) => void toggleSaved(home), ask, editProfile: () => setEditing(true),
+      showTour: (first, now) => setTour({ first, now }),
     }),
     [ask, hovered, openHome, profile, savedHomes, toggleSaved],
   )
 
   const chatMap = useMemo(
-    () => mapData([...talk.messages.flatMap((m) => m.blocks), ...(talk.pending?.blocks ?? [])]) ?? EMPTY_MAP,
-    [talk.messages, talk.pending?.blocks],
+    () => mapData([...talk.messages.flatMap((m) => m.blocks), ...(talk.pending?.blocks ?? [])].map((b) => (b === tour?.first ? tour.now : b))) ?? EMPTY_MAP,
+    [talk.messages, talk.pending?.blocks, tour],
   )
   const map = useMemo(
     () => (view === 'chat' ? chatMap : { ...EMPTY_MAP, homes: view === 'browse' ? browsed : savedHomes }),
@@ -132,7 +134,12 @@ export function App() {
             <div className="page">
               <header className="page-head"><h2>Saved homes</h2></header>
               {savedHomes.length === 0 && <p className="hint">Nothing saved yet. Use the bookmark on any home to keep it here.</p>}
-              {savedHomes.length > 1 && <p className="chips"><button onClick={() => ask('Which of my saved homes is best for me?')}>Which of these is best for me?</button></p>}
+              {savedHomes.length > 1 && (
+                <p className="chips">
+                  <button onClick={() => ask('Which of my saved homes is best for me?')}>Which of these is best for me?</button>
+                  <button onClick={() => ask('Plan a tour of my saved homes')}>Plan a tour of these</button>
+                </p>
+              )}
               <div className="cards wide">{savedHomes.map((h) => <HomeCard key={h.id} home={h} />)}</div>
             </div>
           )}
