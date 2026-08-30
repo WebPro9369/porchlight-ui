@@ -31,6 +31,8 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
   the seller.
 - **A day of visits** in the order with the least driving, numbered on the map. Leave homes out, move the start time, tick off what to
   check at each home, or copy the plan as text.
+- **A shared list for two.** Send a link, then each of you votes on every home and leaves comments. You see each other's vote on a home
+  once you've both voted, and each disagreement comes with what sets that home apart from one the other person wants.
 - **Rent or buy**, year by year, for prices that stay flat, rise slowly or rise steadily.
 - **"Which would you rather have?"** Pick between pairs of homes, and see what your choices say your time, space and favorite
   features are worth, with a range.
@@ -49,6 +51,10 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
 
 ![Six homes in visiting order with times and things to check, and the route on a map](docs/tour.jpg)
 
+**A shared list**
+
+![A home two people disagree on, with both votes, the difference that matters and their comments](docs/shared.jpg)
+
 **On a phone**
 
 <img src="docs/together-phone.jpg" alt="Homes for two on a phone" width="260">
@@ -63,6 +69,7 @@ React, TypeScript and Vite, with Leaflet for the map and plain CSS.
 | `src/types.ts` | The shapes the agent sends |
 | `src/useChat.ts` | The open chat and sending messages |
 | `src/blocks/` | One view for each kind of result |
+| `src/Sharing.tsx`, `src/useSharedList.ts` | The list for two, read again every ten seconds while it's open |
 | `src/Taste.tsx`, `src/Priorities.tsx` | What you value, learned or stated |
 | `src/App.tsx` | The page, and what is shared between its parts |
 
@@ -87,6 +94,9 @@ First put the agent online, following its
 1. In the repository's settings, under Pages, choose **GitHub Actions** as the source.
 2. Under Secrets and variables, Actions, add a repository **variable** named `AGENT_URL` with the agent's `https://` address.
 3. Run the **publish** workflow from the Actions tab. It never runs by itself.
+
+Invite links to a shared list use the address the site is open at, so they only reach someone else once a copy is online. The secret in a
+link comes after the `#`, which browsers don't send to servers.
 
 For another host, build with `VITE_AGENT_URL=https://... npm run build` and serve `dist`. Add `-- --base /some/path/` when
 the site isn't at the root of its address.
