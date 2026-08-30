@@ -33,6 +33,8 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
   check at each home, or copy the plan as text.
 - **A shared list for two.** Send a link, then each of you votes on every home and leaves comments. You see each other's vote on a home
   once you've both voted, and each disagreement comes with what sets that home apart from one the other person wants.
+- **A decision report** on your saved homes: the top three side by side, what would change the answer, what to check and when to
+  visit. Download it as a one-page PDF.
 - **Rent or buy**, year by year, for prices that stay flat, rise slowly or rise steadily.
 - **"Which would you rather have?"** Pick between pairs of homes, and see what your choices say your time, space and favorite
   features are worth, with a range.
@@ -54,6 +56,10 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
 **A shared list**
 
 ![A home two people disagree on, with both votes, the difference that matters and their comments](docs/shared.jpg)
+
+**A decision report**
+
+![The top three homes side by side, with the price at which each would come first](docs/report.jpg)
 
 **On a phone**
 
