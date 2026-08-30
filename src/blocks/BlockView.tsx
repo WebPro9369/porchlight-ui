@@ -5,6 +5,7 @@ import { useShared } from '../shared'
 import type { Block, Cost, Scored } from '../types'
 import { Learned } from '../Taste'
 import { Horizon } from './Horizon'
+import { Offer } from './Offer'
 import { Notes, Ranking } from './Ranking'
 import { Together } from './Together'
 
@@ -50,6 +51,8 @@ export function BlockView({ block }: { block: Block }) {
       return <Ranking block={block} />
     case 'together':
       return <Together block={block} />
+    case 'offer':
+      return <Offer block={block} />
     case 'horizon':
       return <Horizon block={block} />
     case 'learning':

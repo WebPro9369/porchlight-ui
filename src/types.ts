@@ -155,6 +155,38 @@ export interface HorizonBlock {
   notes: string[]
 }
 
+export interface OfferWay {
+  kind: 'price' | 'points' | 'closing' | 'rate'
+  monthly: number
+  cash: number
+  rate: number | null
+  ahead: number
+}
+
+/** The most a home is worth to the visitor, against the best other home they could have. */
+export interface OfferBlock {
+  type: 'offer'
+  home: Home
+  rival: { home: Home; monthly: number; over_limit: boolean }
+  basis: string
+  limit: number | null
+  held_by: 'rival' | 'limit'
+  monthly_limit: number | null
+  range: [number | null, number | null]
+  price: number
+  down_payment: number
+  monthly: number
+  ahead: number
+  gaps: { money: number; time: number; wishes: number }
+  not_counted: string[]
+  credit: number
+  credit_most: number
+  rate: number
+  ways: OfferWay[]
+  asked: string[]
+  notes: string[]
+}
+
 export interface RankingBlock {
   type: 'ranking'
   verdict: string
@@ -186,6 +218,7 @@ export type Block =
   | RankingBlock
   | TogetherBlock
   | HorizonBlock
+  | OfferBlock
   | ({ type: 'learning' } & Learning)
   | {
       type: 'cost'

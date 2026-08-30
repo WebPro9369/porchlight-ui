@@ -188,6 +188,17 @@ thead th.number { text-align: right; }
 .badges span:first-child:not(.over) { background: var(--sunk); }
 .first .badges span:first-child { background: var(--lamp); color: #12303f; font-weight: 600; }
 .badges .over { color: var(--danger); }
+.scale { margin: 0; }
+.scale-line { position: relative; height: 34px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
+.scale-line > span { position: absolute; }
+.scale-range { top: 11px; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--money) 35%, var(--panel)); }
+.scale-limit { top: 5px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--money); }
+.scale-price { top: 9px; width: 16px; height: 16px; margin-left: -8px; border: 3px solid var(--ink); border-radius: 50%; background: var(--panel); }
+.scale figcaption { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; font-size: 0.8125rem; }
+.scale figcaption i { display: inline-block; vertical-align: -2px; margin: 0 0.25rem 0 0; }
+.scale figcaption .scale-range { width: 22px; height: 10px; }
+.scale figcaption .scale-limit { height: 14px; }
+.scale figcaption .scale-price { width: 12px; height: 12px; border-width: 2px; }
 .tip { padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--lamp-wash); }
 
 /* Trend */

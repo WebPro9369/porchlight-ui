@@ -146,15 +146,15 @@ export function Ranking({ block: first }: { block: RankingBlock }) {
   )
 }
 
-function Dial(props: {
-  label: string; value: number; show: string; max: number; step: number; disabled?: boolean; onChange: (value: number) => void
+export function Dial(props: {
+  label: string; value: number; show: string; min?: number; max: number; step: number; disabled?: boolean; onChange: (value: number) => void
 }) {
   return (
     <label className="dial">
       <span>
         {props.label} <b>{props.show}</b>
       </span>
-      <input type="range" min={0} max={props.max} step={props.step} value={props.value} disabled={props.disabled}
+      <input type="range" min={props.min ?? 0} max={props.max} step={props.step} value={props.value} disabled={props.disabled}
         onChange={(event) => props.onChange(Number(event.target.value))} />
     </label>
   )

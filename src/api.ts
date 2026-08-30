@@ -1,6 +1,6 @@
 // Everything that talks to the agent. Nothing else in the UI knows about HTTP.
 
-import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, Options, Page, Profile, RankingBlock, Scored, Step, Trace } from './types'
+import type { Answer, Block, ChatSummary, Filters, Home, HomeDetails, Learning, Message, OfferBlock, Options, Page, Profile, RankingBlock, Scored, Step, Trace } from './types'
 
 const BASE: string = import.meta.env.VITE_AGENT_URL ?? 'http://127.0.0.1:8100'
 const LOCAL = ['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)
@@ -80,6 +80,7 @@ export const api = {
   place: (text: string) => read<{ name: string; lat: number; lon: number }>(`/v1/places?q=${encodeURIComponent(text)}`),
   rank: (homes: string[], changes: { hour_value?: number; trips?: number; down_payment?: number }) =>
     read<RankingBlock>('/v1/rank', 'POST', { homes, ...changes }),
+  offer: (request: { home: string; against: string[]; price: number; credit: number; rate?: number }) => read<OfferBlock>('/v1/offer', 'POST', request),
   learning: () => read<Learning>('/v1/learning'),
   question: (deal: 'sale' | 'rent') => read<{ homes: Scored[] }>(`/v1/learning/question?deal=${deal}`).then((r) => r.homes),
   choose: (chosen: string, over: string) => read<Learning>('/v1/choices', 'POST', { chosen, over }),
