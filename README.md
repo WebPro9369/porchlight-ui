@@ -29,6 +29,8 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
 - **Homes for two.** Bars show what each person gives up in every home.
 - **Your limit on a home:** the most it is worth to you against your best other option, with dials for the price and for money from
   the seller.
+- **A day of visits** in the order with the least driving, numbered on the map. Leave homes out, move the start time, tick off what to
+  check at each home, or copy the plan as text.
 - **Rent or buy**, year by year, for prices that stay flat, rise slowly or rise steadily.
 - **"Which would you rather have?"** Pick between pairs of homes, and see what your choices say your time, space and favorite
   features are worth, with a range.
@@ -42,6 +44,12 @@ Open http://localhost:5180. To use an agent somewhere else, set `VITE_AGENT_URL`
 | ![Homes ranked for two people, with a bar for each](docs/together.jpg) | ![Total cost of renting and buying over 15 years](docs/horizon.jpg) |
 | **Your limit on a home** | **Learning what you value** |
 | ![The most a home is worth to one buyer, with its range and dials](docs/offer.jpg) | ![Two homes side by side to choose between](docs/taste.jpg) |
+
+**A day of visits**
+
+![Six homes in visiting order with times and things to check, and the route on a map](docs/tour.jpg)
+
+**On a phone**
 
 <img src="docs/together-phone.jpg" alt="Homes for two on a phone" width="260">
 
