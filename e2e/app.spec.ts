@@ -104,6 +104,56 @@ test('a tour can be changed, ticked off and copied', async ({ page, context, bro
   await expect(card.locator('h3')).toContainText('9:30 am')
 })
 
+test('a shared list hides the other vote until you vote', async ({ page }) => {
+  const sent = await fakeAgent(page, 'shortlist')
+  await page.goto('/')
+  await go(page, /^Shared list/)
+  await expect(page.getByRole('heading', { name: 'You and Sam' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'You disagree' })).toBeVisible()
+  const row = page.locator('.shared-home').filter({ hasText: 'Vote to see it' })
+  await expect(row).toHaveCount(1)
+  await expect(row.locator('.ballot')).toHaveCount(0)
+  const address = (await row.locator('.rank-top .link').textContent())!
+  const mine = page.locator('.shared-home').filter({ hasText: address })
+  await mine.getByLabel(/^Comment on/).fill('Closer to work')
+  await mine.getByRole('button', { name: 'Yes', exact: true }).click()
+  await expect(mine.locator('.ballot')).toHaveText('Sam: Yes')
+  await expect(mine.getByLabel(/^Comment on/)).toHaveValue('Closer to work') // Moving to another group keeps what was typed.
+  await mine.getByRole('button', { name: 'Post' }).click()
+  await expect(mine.locator('.comments')).toContainText('Closer to work')
+  expect(sent.find((s) => s.path.endsWith('/vote'))!.body).toEqual({ vote: 'yes' })
+  await page.getByRole('button', { name: 'Leave this list' }).click()
+  await page.getByRole('button', { name: 'Leave', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Decide with someone' })).toBeVisible()
+})
+
+test('a list is started and its link lets someone in', async ({ page }) => {
+  const sent = await fakeAgent(page)
+  await page.goto('/')
+  await go(page, /^Shared list/)
+  await page.getByLabel('Your first name').fill('Alex')
+  await page.getByRole('button', { name: 'Start a shared list' }).click()
+  await page.getByRole('button', { name: 'Make a link' }).click()
+  const link = await page.getByLabel('Invite link').inputValue()
+  expect(link).toContain('#join=')
+
+  await page.goto(link) // Only the part after the # changes, so the page isn't loaded again.
+  await expect(page.getByRole('heading', { name: 'Alex wants to choose a home with you' })).toBeVisible()
+  await page.getByLabel('Your first name').fill('Sam')
+  await page.getByRole('button', { name: 'Join the list' }).click()
+  await expect(page.locator('.shared-home').first()).toBeVisible()
+  expect(page.url()).not.toContain('join')
+  expect(sent.every((s) => !s.path.includes('secret-invite'))).toBe(true)
+})
+
+test('an old invite says so and lets you carry on', async ({ page }) => {
+  await fakeAgent(page)
+  await page.goto('/#join=used-up')
+  await expect(page.getByRole('alert')).toContainText('Ask for a new link')
+  await page.getByRole('button', { name: 'Continue without it' }).click()
+  await expect(page.getByRole('heading', { name: 'Decide with someone' })).toBeVisible()
+})
+
 test('choices teach the agent and can be forgotten', async ({ page }) => {
   const sent = await fakeAgent(page)
   await page.goto('/')
@@ -153,7 +203,7 @@ test('the page says when the agent is not running', async ({ page }) => {
 for (const scheme of ['light', 'dark'] as const)
   test(`nothing runs off the side in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
-    for (const chat of ['ranking', 'together', 'horizon', 'offer', 'tour'] as const) {
+    for (const chat of ['ranking', 'together', 'horizon', 'offer', 'tour', 'shortlist'] as const) {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await fakeAgent(page, chat)
       await page.goto('/')
@@ -163,6 +213,10 @@ for (const scheme of ['light', 'dark'] as const)
       expect(over).toBeLessThanOrEqual(0)
       await page.screenshot({ path: `test-results/${test.info().project.name}-${chat}-${scheme}.png` })
     }
+    await go(page, /^Shared list/)
+    await expect(page.locator('.shared-home').first()).toBeVisible()
+    expect(await page.evaluate(() => document.querySelector('.page')!.scrollWidth - document.querySelector('.page')!.clientWidth)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/${test.info().project.name}-shared-${scheme}.png` })
   })
 
 test('a public copy says what happens to messages and when it has run out of answers', async ({ page }) => {

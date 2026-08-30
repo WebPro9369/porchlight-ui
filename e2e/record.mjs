@@ -9,13 +9,36 @@ const CHATS = {
   horizon: ['Is it better to rent or buy PL-110?'],
   tour: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'Plan a tour of these, leaving from the Texas Capitol at 9:30 am'],
   offer: ['I work at the Texas Capitol. Which 3-bed home under $650,000 is best for me?', 'What’s the most I should pay for the first one?'],
+  shortlist: ['Where do we disagree on the shared list?'],
 }
+// [the person asking, their partner]
+const VOTES = { 'PL-101': ['yes', 'yes'], 'PL-104': ['yes', 'no'], 'PL-110': ['maybe', 'yes'], 'PL-102': [null, 'yes'], 'PL-120': [null, null], 'PL-108': ['no', 'no'] }
 
 const only = process.argv[3]
 const { key } = await (await fetch(`${base}/v1/visitors`, { method: 'POST' })).json()
 const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }
 const get = async (path) => (await fetch(base + path, { headers })).json()
 const save = (name, data) => writeFile(new URL(`recorded/${name}`, import.meta.url), typeof data === 'string' ? data : JSON.stringify(data))
+
+/** A second visitor joins a list, and both vote and comment. */
+async function shareList() {
+  const call = async (who, method, path, body) => {
+    const reply = await fetch(`${base}/v1${path}`, { method, headers: { ...headers, Authorization: `Bearer ${who}` }, body: body && JSON.stringify(body) })
+    if (!reply.ok) throw new Error(`${method} ${path}: ${await reply.text()}`)
+    return reply.status === 204 ? null : reply.json()
+  }
+  const partner = (await call(key, 'POST', '/visitors')).key
+  await call(key, 'POST', '/shared', { name: 'Alex', homes: Object.keys(VOTES) })
+  const { invite } = await call(key, 'POST', '/shared/invite')
+  await call(partner, 'POST', '/shared/join', { invite, name: 'Sam' })
+  for (const [home, votes] of Object.entries(VOTES))
+    for (const [i, vote] of votes.entries()) if (vote) await call([key, partner][i], 'PUT', `/shared/homes/${home}/vote`, { vote })
+  await call(partner, 'POST', '/shared/homes/PL-104/comments', { text: 'I like the street, but where would the bikes go?' })
+  await call(key, 'POST', '/shared/homes/PL-104/comments', { text: 'There might be room by the side door. Let’s look on Saturday.' })
+  await save('shared.json', await get('/v1/shared'))
+  return () => call(partner, 'DELETE', '/visitors/me')
+}
+const forgetPartner = !only || only === 'shortlist' ? await shareList() : null
 
 for (const [name, messages] of Object.entries(CHATS)) {
   if (only && only !== name) continue
@@ -36,4 +59,5 @@ if (!only) {
   await save('question.json', await get('/v1/learning/question'))
   await save('profile.json', await get('/v1/profile'))
 }
+await forgetPartner?.()
 await fetch(`${base}/v1/visitors/me`, { method: 'DELETE', headers })

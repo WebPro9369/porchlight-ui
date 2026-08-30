@@ -10,13 +10,15 @@ export interface Sent {
 }
 
 /** Stands in for the agent, with its real recorded answers. Returns everything the page sent. */
-export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'horizon' | 'offer' | 'tour' = 'ranking', tiles = false, limited = false): Promise<Sent[]> {
+export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'horizon' | 'offer' | 'tour' | 'shortlist' = 'ranking', tiles = false, limited = false): Promise<Sent[]> {
   const sent: Sent[] = []
   const homes = JSON.parse(read('homes.json'))
   const stream = read(`${chat}.txt`)
   const ranking = JSON.parse(read('ranking.txt').split('event: answer\ndata: ')[1]!.split('\n\n')[0]!).blocks.find((b: { type: string }) => b.type === 'ranking')
   let profile = { ...JSON.parse(read('profile.json')), places: [], wishes: [], partner: null }
   let choices = 0
+  const recorded = JSON.parse(read('shared.json')).list
+  let list = chat === 'shortlist' ? recorded : null
   const saved = new Set<string>()
   const learning = () => ({
     choices, explained: 0.8, says: [],
@@ -48,6 +50,19 @@ export async function fakeAgent(page: Page, chat: 'ranking' | 'together' | 'hori
       if (method === 'PUT') saved.add(path.slice(7))
       else saved.delete(path.slice(7))
       return json({})
+    }
+    if (path === '/shared') return json({ list: method === 'POST' ? (list = { ...recorded, partner: null, homes: [], summary: 'Your shared list has no homes on it yet.' }) : list })
+    if (path === '/shared/invite') return json({ invite: 'secret-invite-for-tests', until: '2030-01-08T00:00:00+00:00' }, 201)
+    if (path === '/shared/preview') return body.invite === 'secret-invite-for-tests' ? json({ from: 'Alex', homes: 6 }) : json({ detail: 'This invite doesn’t work any more. Ask for a new link.' }, 404)
+    if (path === '/shared/join') return json({ list: (list = recorded) })
+    if (path === '/shared/me') return (list = null), json({})
+    if (path.endsWith('/vote')) {
+      const homes = list.homes.map((h: { home: { id: string } }) => (h.home.id === path.split('/')[3] ? { ...h, mine: body.vote, theirs: 'yes', state: body.vote === 'yes' ? 'both' : 'split' } : h))
+      return json({ list: (list = { ...list, homes }) })
+    }
+    if (path.endsWith('/comments')) {
+      const homes = list.homes.map((h: { home: { id: string }; comments: unknown[] }) => (h.home.id === path.split('/')[3] ? { ...h, comments: [...h.comments, { id: 99, by: 'you', mine: true, text: body.text, created: '2030-01-01T10:00:00+00:00' }] } : h))
+      return json({ list: (list = { ...list, homes }) }, 201)
     }
     if (path === '/rank') return json({ ...ranking, homes: [...ranking.homes].reverse(), settings: { ...ranking.settings, hour_value: body.hour_value } })
     if (path === '/tour') {

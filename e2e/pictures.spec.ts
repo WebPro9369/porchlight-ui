@@ -38,3 +38,14 @@ test('taste', async ({ page }, info) => {
   await page.waitForTimeout(800)
   await page.screenshot({ path: 'docs/taste.jpg', quality: 85 })
 })
+
+test('shared', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone')
+  await fakeAgent(page, 'shortlist', true)
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Shared list/ }).click()
+  await page.getByRole('heading', { name: 'You disagree' }).evaluate((heading) => heading.scrollIntoView({ block: 'start' }))
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(800)
+  await page.screenshot({ path: 'docs/shared.jpg', quality: 85 })
+})
